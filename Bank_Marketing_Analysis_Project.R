@@ -92,4 +92,47 @@ table(df_clean$was_contacted_before, df_clean$previous == 0)  # should match
 sum(is.na(df_clean$pdays_clean))   # should equal the "no" count
 
 
+dim(df_clean)
 
+
+# Evidence: poutcome "unknown" vs. not previously contacted
+table(df_clean$was_contacted_before, df_clean$poutcome == "unknown")
+# Expected: contacted before = no  -> 36,699 unknown, 0 known
+#           contacted before = yes -> 5 unknown, 8,219 known
+
+
+# ---- 4. Outlier detection (IQR rule) ----
+num_vars <- c("balance", "duration", "campaign", "previous")
+sapply(df_clean[num_vars], function(x) length(boxplot.stats(x)$out))
+
+# Extreme values in previous (275 is far from the rest)
+sort(df_clean$previous, decreasing = TRUE)[1:5]     # 275 58 55 51 41
+df_clean %>% filter(previous > 50) %>% select(previous, pdays, poutcome, y)
+
+df_clean <- df_clean %>% filter(previous < 100)    # Remove the single extreme outlier (previous = 275) before scaling
+
+# ---- 5. Standardization (z-scores) ----
+z_vars <- c("age", "balance", "duration", "campaign", "previous")
+df_clean <- df_clean %>%
+  mutate(across(all_of(z_vars), ~ as.numeric(scale(.x)), .names = "{.col}_z"))
+
+round(colMeans(df_clean[paste0(z_vars, "_z")]), 3)   # all 0
+sapply(df_clean[paste0(z_vars, "_z")], sd)            # all 1
+
+
+table(df_clean$was_contacted_before)
+table(df_clean$was_contacted_before, df_clean$previous == 0)  # should match
+sum(is.na(df_clean$pdays_clean))   # should equal the "no" count
+
+# ---- 6. Final checks ----
+nrow(df_clean)                        # 44922
+ncol(df_clean)                        # 25
+table(df_clean$was_contacted_before)  # no 36699, yes 8223
+table(df_clean$y)                     # no 39667, yes 5255
+sum(is.na(df_clean$month))            # 0
+
+dir.create("data", showWarnings = FALSE)
+saveRDS(df_clean, "data/df_clean.rds")   # keeps factors and ordered month
+
+sapply(df_clean[num_vars], function(x) length(boxplot.stats(x)$out))
+round(colMeans(df_clean[paste0(z_vars, "_z")]), 3)
