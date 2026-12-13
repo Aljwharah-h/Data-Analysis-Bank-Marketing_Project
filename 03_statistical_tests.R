@@ -28,7 +28,7 @@ chi_test <- function(var) {
 
 # ---- 3. Apply it to all categorical predictors ----
 cat_vars <- c("poutcome", "month", "contact", "job", "housing",
-              "education", "loan", "marital", "default")
+              "education", "loan", "marital", "default", "age_group")
 
 chi_results <- map_dfr(cat_vars, chi_test) %>%
   arrange(desc(cramers_v))        # strongest association first
