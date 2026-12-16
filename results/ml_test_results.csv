@@ -1,0 +1,5 @@
+"model","threshold","accuracy","precision","recall","f1","auc","TP","FP","FN","TN"
+"Random Forest (without duration)",0.23,0.864,0.434,0.544,0.483,0.797,572,746,479,7188
+"Random Forest (with duration)",0.3,0.894,0.536,0.731,0.618,0.932,768,665,283,7269
+"Logistic Regression (without duration)",0.18,0.862,0.42,0.48,0.448,0.77,505,697,546,7237
+"Logistic Regression (with duration)",0.22,0.89,0.523,0.661,0.584,0.911,695,634,356,7300

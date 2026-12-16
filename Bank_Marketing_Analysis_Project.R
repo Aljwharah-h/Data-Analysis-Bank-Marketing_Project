@@ -5,7 +5,7 @@ library(tidyverse)
 # ---- 1. Load data ----
 
 list.files()
-df_raw <- read.csv("bank-full.csv", sep = ";")
+df_raw <- read.csv("data/raw/bank-full.csv", sep = ";")
 df_clean <- df_raw
 
 
